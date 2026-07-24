@@ -3,12 +3,7 @@ import { TransferPage } from "../pages/TransferPage";
 import type { Currency } from "../utils/constants";
 
 export class TransferAssertions extends TransferPage {
-  readonly expectedTransactionId: string;
-
-  constructor(page: Page) {
-    super(page);
-    this.expectedTransactionId = "TXN98765";
-  }
+  readonly expectedTransactionId: string = "TXN98765";
 
   async expectConfirmationHidden(): Promise<void> {
     await expect(this.confirmationMessage).not.toBeVisible();

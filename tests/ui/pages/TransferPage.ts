@@ -1,42 +1,8 @@
-import { Page, Locator } from "@playwright/test";
-import { transferDataLocators } from "../locators";
+import { type Page } from "@playwright/test";
+import { TransferDataLocators } from "../locators";
 import { TransferFunds } from "../dto";
 
-export class TransferPage {
-  readonly page: Page;
-  readonly heading: Locator;
-  readonly fromAccount: Locator;
-  readonly toAccount: Locator;
-  readonly amount: Locator;
-  readonly currency: Locator;
-  readonly submitButton: Locator;
-  readonly confirmationMessage: Locator;
-  readonly transactionId: Locator;
-  readonly pageData: {
-    heading: string;
-    successMessage: string;
-  } = {
-    heading: "Fund Transfer",
-    successMessage: "Transfer Successful!",
-  };
-
-  constructor(page: Page) {
-    this.page = page;
-    this.heading = page.getByRole("heading", {
-      level: 2,
-      name: this.pageData.heading,
-    });
-    this.fromAccount = page.getByTestId(transferDataLocators.fromAccount);
-    this.toAccount = page.getByTestId(transferDataLocators.toAccount);
-    this.amount = page.getByTestId(transferDataLocators.amount);
-    this.currency = page.getByTestId(transferDataLocators.currency);
-    this.submitButton = page.getByRole("button", { name: "Transfer Funds" });
-    this.confirmationMessage = page.getByTestId(
-      transferDataLocators.confirmationMessage,
-    );
-    this.transactionId = page.getByTestId(transferDataLocators.transactionId);
-  }
-
+export class TransferPage extends TransferDataLocators {
   async fillForm(data: Partial<TransferFunds>): Promise<void> {
     if (data.fromAccount !== undefined)
       await this.fromAccount.fill(data.fromAccount);

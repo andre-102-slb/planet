@@ -1,0 +1,38 @@
+<testsuites id="" name="" tests="16" failures="0" skipped="0" errors="0" time="5.069866">
+<testsuite name="tests/transfer.spec.ts" timestamp="2026-07-24T16:31:19.680Z" hostname="chromium" tests="8" failures="0" skipped="0" time="0.977" errors="0">
+<testcase name="Online Banking - Fund Transfer › initial state: confirmation message is hidden before submitting" classname="tests/transfer.spec.ts" time="0.215">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › happy path: a valid transfer shows the success message and transaction id" classname="tests/transfer.spec.ts" time="0.156">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › required fields: submitting an empty form does not show confirmation" classname="tests/transfer.spec.ts" time="0.104">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › required fields: missing &apos;amount&apos; blocks the transfer" classname="tests/transfer.spec.ts" time="0.134">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › currency: user can select EUR and still complete the transfer" classname="tests/transfer.spec.ts" time="0.115">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › currency: defaults to USD" classname="tests/transfer.spec.ts" time="0.061">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › validation: a decimal amount is rejected by the number field&apos;s default step" classname="tests/transfer.spec.ts" time="0.085">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › negative amount is wrongly accepted by the mock (documents missing validation)" classname="tests/transfer.spec.ts" time="0.107">
+</testcase>
+</testsuite>
+<testsuite name="tests/transfer.spec.ts" timestamp="2026-07-24T16:31:19.680Z" hostname="firefox" tests="8" failures="0" skipped="0" time="2.366" errors="0">
+<testcase name="Online Banking - Fund Transfer › initial state: confirmation message is hidden before submitting" classname="tests/transfer.spec.ts" time="0.588">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › happy path: a valid transfer shows the success message and transaction id" classname="tests/transfer.spec.ts" time="0.304">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › required fields: submitting an empty form does not show confirmation" classname="tests/transfer.spec.ts" time="0.253">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › required fields: missing &apos;amount&apos; blocks the transfer" classname="tests/transfer.spec.ts" time="0.263">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › currency: user can select EUR and still complete the transfer" classname="tests/transfer.spec.ts" time="0.268">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › currency: defaults to USD" classname="tests/transfer.spec.ts" time="0.212">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › validation: a decimal amount is rejected by the number field&apos;s default step" classname="tests/transfer.spec.ts" time="0.232">
+</testcase>
+<testcase name="Online Banking - Fund Transfer › negative amount is wrongly accepted by the mock (documents missing validation)" classname="tests/transfer.spec.ts" time="0.246">
+</testcase>
+</testsuite>
+</testsuites>
