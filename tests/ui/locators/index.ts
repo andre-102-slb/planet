@@ -1,0 +1,1 @@
+export * from "./transfer-data.locator";

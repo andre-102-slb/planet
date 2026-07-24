@@ -1,0 +1,7 @@
+services:
+  e2e:
+    build: .
+    image: planet-interview
+    command: sleep infinity
+    ports:
+      - "9323:9323"

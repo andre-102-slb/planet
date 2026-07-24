@@ -1,0 +1,7 @@
+{
+  "accounts": [
+    { "account_id": "ACC1001", "balance": 1000, "currency": "USD" },
+    { "account_id": "ACC1002", "balance": 250, "currency": "USD" },
+    { "account_id": "ACC1003", "balance": 500, "currency": "EUR" }
+  ]
+}
