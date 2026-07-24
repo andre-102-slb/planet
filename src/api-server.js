@@ -1,14 +1,9 @@
 import { createServer } from "http";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { randomBytes, createHmac } from "crypto";
+import { randomBytes } from "crypto";
 
 const PORT = process.env.API_PORT || 4000;
-
-// Secret shared by every process (jest globalSetup + workers) so tokens are
-// stateless: any process can verify a token issued by another one.
-const AUTH_SECRET = process.env.AUTH_SECRET || "planet-interview-auth-secret";
-const TOKEN_TTL_SECONDS = Number(process.env.AUTH_TOKEN_TTL_SECONDS || 3600);
 
 const seed = JSON.parse(
   readFileSync(
@@ -16,10 +11,6 @@ const seed = JSON.parse(
     "utf-8",
   ),
 );
-
-const authUsers = JSON.parse(
-  readFileSync(join(__dirname, "../tests/api/fixtures/auth-users.json"), "utf-8"),
-).users;
 
 let accounts = {};
 let transactions = {};
@@ -56,76 +47,6 @@ function readJsonBody(req) {
     });
     req.on("error", reject);
   });
-}
-
-function signToken(username, expiresAtMs) {
-  const payload = Buffer.from(
-    JSON.stringify({ sub: username, exp: expiresAtMs }),
-  ).toString("base64url");
-  const signature = createHmac("sha256", AUTH_SECRET)
-    .update(payload)
-    .digest("base64url");
-  return `${payload}.${signature}`;
-}
-
-function verifyToken(token) {
-  const [payload, signature] = String(token).split(".");
-  if (!payload || !signature) return null;
-  const expected = createHmac("sha256", AUTH_SECRET)
-    .update(payload)
-    .digest("base64url");
-  if (signature !== expected) return null;
-  try {
-    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf-8"));
-    if (typeof claims.exp !== "number" || claims.exp <= Date.now()) return null;
-    return claims;
-  } catch {
-    return null;
-  }
-}
-
-function login(body, res) {
-  const { username, password } = body || {};
-  if (
-    typeof username !== "string" ||
-    !username ||
-    typeof password !== "string" ||
-    !password
-  ) {
-    return send(res, 400, {
-      error: "username (string) and password (string) are both required",
-    });
-  }
-
-  const user = authUsers.find(
-    (candidate) =>
-      candidate.username === username && candidate.password === password,
-  );
-  if (!user) {
-    return send(res, 401, { error: "invalid credentials" });
-  }
-
-  const expiresAtMs = Date.now() + TOKEN_TTL_SECONDS * 1000;
-  return send(res, 200, {
-    access_token: signToken(username, expiresAtMs),
-    token_type: "Bearer",
-    expires_in: TOKEN_TTL_SECONDS,
-  });
-}
-
-function authenticate(req, res) {
-  const header = req.headers.authorization || "";
-  const [scheme, token] = header.split(" ");
-  if (scheme !== "Bearer" || !token) {
-    send(res, 401, { error: "missing bearer token" });
-    return null;
-  }
-  const claims = verifyToken(token);
-  if (!claims) {
-    send(res, 401, { error: "invalid or expired token" });
-    return null;
-  }
-  return claims;
 }
 
 function createTransfer(body, res) {
@@ -238,19 +159,10 @@ async function requestHandler(req, res) {
   const parts = path.split("/").filter(Boolean);
 
   try {
-    // Public routes: auth itself and the test-only reset hook.
-    if (req.method === "POST" && path === "/auth/login") {
-      const body = await readJsonBody(req);
-      return login(body, res);
-    }
-
     if (req.method === "POST" && path === "/__test__/reset") {
       resetState();
       return send(res, 200, { reset: true });
     }
-
-    // Everything below requires a valid bearer token.
-    if (!authenticate(req, res)) return;
 
     if (req.method === "POST" && path === "/transactions") {
       const body = await readJsonBody(req);

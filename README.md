@@ -3,7 +3,7 @@
 Automation suites for the Fund Transfer mock app:
 
 - **UI** — Playwright + TypeScript (Page Object Model)
-- **API** — Jest + Supertest against an in-memory mock Banking API
+- **API** — Jest + Supertest against an in-memory mock Banking API (public endpoints, no auth)
 
 ---
 
@@ -13,7 +13,7 @@ Automation suites for the Fund Transfer mock app:
 .
 ├── src/
 │   ├── index.html              # mock banking UI under test
-│   ├── api-server.js           # mock Banking API (in-memory ledger + auth)
+│   ├── api-server.js           # mock Banking API (in-memory ledger)
 │   └── api-server.d.ts
 ├── tests/
 │   ├── ui/                     # Playwright E2E suite
@@ -28,17 +28,16 @@ Automation suites for the Fund Transfer mock app:
 │   └── api/                    # Jest + Supertest suite
 │       ├── components/         # API clients (BankingComponent)
 │       ├── dto/
-│       ├── fixtures/           # seeded accounts + auth users
+│       ├── fixtures/           # seeded accounts
 │       ├── mocker/
 │       ├── assertions/
-│       ├── setup/              # globalSetup (login → API_TOKEN)
+│       ├── utils/
 │       └── test/
 │           └── transactions.spec.ts
 ├── playwright.config.ts
 ├── jest.config.js
 ├── Dockerfile
-├── docker-compose.yml
-└── .github/workflows/playwright.yml
+└── docker-compose.yml
 ```
 
 ---
@@ -55,8 +54,8 @@ Automation suites for the Fund Transfer mock app:
 
 ### API
 
+- **Public endpoints** — no login/auth; `BankingComponent` calls the mock API directly.
 - **supertest** binds directly to the exported `http.Server` (no `.listen()` needed).
-- **Auth** — protected routes require a Bearer token. Jest `globalSetup` logs in once against `POST /auth/login` and exposes `process.env.API_TOKEN` to every worker. `BankingComponent` attaches it automatically; `POST /__test__/reset` stays public.
 - **Isolation** — each test calls `api.reset()` in `beforeEach` to restore the seeded ledger.
 - **Mocker + schema assertions** — faker-based payloads with overrides; reusable schema checks in `assertions/schema.ts`.
 
@@ -79,9 +78,9 @@ npm run report           # open the last HTML report
 
 Optional env:
 
-| Variable   | Default              | Purpose                                      |
-|------------|----------------------|----------------------------------------------|
-| `BASE_URL` | `file://…/src/`      | Playwright base URL (`index.html` relative)  |
+| Variable   | Default         | Purpose                                     |
+| ---------- | --------------- | ------------------------------------------- |
+| `BASE_URL` | `file://…/src/` | Playwright base URL (`index.html` relative) |
 
 ### Run API tests
 
@@ -91,12 +90,9 @@ npm run test:api
 
 Optional env (API mock):
 
-| Variable               | Default                        | Purpose                |
-|------------------------|--------------------------------|------------------------|
-| `AUTH_SECRET`          | `planet-interview-auth-secret` | HMAC signing secret    |
-| `AUTH_TOKEN_TTL_SECONDS` | `3600`                       | token lifetime         |
-
-Seeded credentials live in `tests/api/fixtures/auth-users.json`.
+| Variable  | Default | Purpose              |
+| --------- | ------- | -------------------- |
+| `API_PORT`| `4000`  | Port when started via `node src/api-server.js` (not needed for Jest/supertest) |
 
 ---
 
@@ -110,12 +106,6 @@ npm run docker:test        # UI suite inside the container
 npm run docker:test:api    # API suite inside the container
 npm run docker:report      # HTML report on http://localhost:9323
 ```
-
----
-
-## CI
-
-`.github/workflows/playwright.yml` runs the UI suite on push/PR to `main`/`master` and uploads the Playwright HTML report as an artifact.
 
 ---
 
@@ -144,7 +134,7 @@ npm run docker:report      # HTML report on http://localhost:9323
 8. Seeded account balance schema → `200`.
 9. Unknown account id → `404`.
 
-Protected endpoints exercised: `POST /transactions`, `GET /transactions/:id`, `GET /accounts/:id/balance`.
+Endpoints exercised: `POST /transactions`, `GET /transactions/:id`, `GET /accounts/:id/balance`.
 
 ---
 
@@ -157,12 +147,13 @@ Protected endpoints exercised: `POST /transactions`, `GET /transactions/:id`, `G
 
 ## Mock API contracts
 
-| Method | Path                         | Auth   | Notes                                      |
-|--------|------------------------------|--------|--------------------------------------------|
-| POST   | `/auth/login`                | public | returns `{ access_token, token_type, expires_in }` |
-| POST   | `/__test__/reset`            | public | restores seeded accounts / ledger          |
-| POST   | `/transactions`              | Bearer | create transfer                            |
-| GET    | `/transactions/:id`          | Bearer | transaction details                        |
-| GET    | `/accounts/:id/balance`      | Bearer | account balance                            |
+All endpoints are public (no auth).
+
+| Method | Path                    | Notes                             |
+| ------ | ----------------------- | --------------------------------- |
+| POST   | `/__test__/reset`       | restores seeded accounts / ledger |
+| POST   | `/transactions`         | create transfer                   |
+| GET    | `/transactions/:id`     | transaction details               |
+| GET    | `/accounts/:id/balance` | account balance                   |
 
 Accounts are seeded from `tests/api/fixtures/seed-accounts.json`.

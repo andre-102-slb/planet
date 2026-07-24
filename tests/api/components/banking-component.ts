@@ -13,30 +13,24 @@ export class BankingComponent {
   constructor(private readonly server: Server) {}
 
   async createTransfer(payload: TransferRequest): Promise<any> {
-    const response = await request(this.server)
+    return await request(this.server)
       .post(BankingComponent.endpoints.transfer)
       .send(payload);
-    return response;
   }
 
   async getTransaction(transactionId: string): Promise<any> {
-    const response = await request(this.server).get(
+    return await request(this.server).get(
       BankingComponent.endpoints.getTransaction(transactionId),
     );
-    return response;
   }
 
   async getAccountBalance(accountId: string): Promise<any> {
-    const response = await request(this.server).get(
+    return await request(this.server).get(
       BankingComponent.endpoints.getBalance(accountId),
     );
-    return response;
   }
 
   async reset(): Promise<any> {
-    const response = await request(this.server).post(
-      BankingComponent.endpoints.reset,
-    );
-    return response;
+    return await request(this.server).post(BankingComponent.endpoints.reset);
   }
 }

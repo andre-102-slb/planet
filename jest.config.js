@@ -2,7 +2,6 @@
 module.exports = {
   rootDir: ".",
   testEnvironment: "node",
-  globalSetup: "<rootDir>/tests/api/setup/global-setup.ts",
   testMatch: ["<rootDir>/tests/api/**/*.(test|spec).ts"],
   transform: {
     "^.+\\.(t|j)sx?$": "@swc/jest",
